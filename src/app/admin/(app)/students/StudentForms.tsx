@@ -87,6 +87,18 @@ export function ProfileForm({ action, values }: { action: Act; values: ProfileVa
   );
 }
 
+/** The phone number box in the student's summary card (top of the profile). Saves only the phone. */
+export function PhoneQuickForm({ action, phone }: { action: Act; phone: string }) {
+  return (
+    <ActionForm action={action} className="assign phonequick">
+      <div className="row" style={{ alignItems: "center", gap: 8, flexWrap: "nowrap" }}>
+        <input name="phone" type="tel" defaultValue={phone} placeholder="(787) 555-0123" aria-label="Phone number" maxLength={40} autoComplete="off" />
+        <Submit className="btn ghost sm">{phone ? "Save" : "Add"}</Submit>
+      </div>
+    </ActionForm>
+  );
+}
+
 /** Give a new PIN: typed by the admin, or random. */
 export function PinForm({ action, name }: { action: Act; name: string }) {
   return (

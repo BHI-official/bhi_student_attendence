@@ -72,7 +72,7 @@ export default async function MyAttendance({ searchParams }: { searchParams: Pro
     const locked = e?.studentSignature?.addedBy ? `Locked: filled in and signed by the office (${e.studentSignature.addedBy.staffName})`
       : e?.staffSignature ? `Signed by ${e.staffSignature.staffName}`
       : signOff ? `Locked: month signed off by ${signOff.staffName}`
-      : isMissed(status, d, now) ? "Locked: missed, only the office can fill it in"
+      : isMissed(status, d, now) ? "Locked: missed and older than last week, only the office can fill it in"
       : d < open ? "Locked: older than last week (ask the office)"
       : null;
     return { date: d, e, status, locked };
@@ -122,7 +122,7 @@ export default async function MyAttendance({ searchParams }: { searchParams: Pro
                   <td><span className={`chip s-${status.toLowerCase()}`}>{status === "MISSING" ? "Not signed" : STATUS_LABEL[status]}</span></td>
                   <td>{e?.status === "PRESENT" ? <HandTimes times={dayTimes(e)} h={22} /> : null}</td>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <td>{e?.studentSignature ? <><img className="inkimg" src={`/api/ink/${e.studentSignature.id}`} alt={e.studentSignature.addedBy ? `Signature of ${e.studentSignature.addedBy.staffName} (admin)` : "Your signature"} height={26} />{e.studentSignature.addedBy && <span className="small muted block">Signed by the office ({e.studentSignature.addedBy.staffName})</span>}</> : status === "MISSING" ? <span className="nosig">Not signed</span> : ""}</td>
+                  <td>{e?.studentSignature ? <><img className="inkimg" src={`/api/ink/${e.studentSignature.id}`} alt={e.studentSignature.addedBy ? `Signature of ${e.studentSignature.addedBy.staffName} (admin)` : "Your signature"} height={26} />{e.studentSignature.addedBy && <span className="small muted block no-print">Signed by the office ({e.studentSignature.addedBy.staffName})</span>}</> : status === "MISSING" ? <span className="nosig">Not signed</span> : ""}</td>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <td>{e?.staffSignature ? <img className="inkimg" src={`/api/ink/${e.staffSignature.id}`} alt={`Signature of ${e.staffSignature.staffName}`} height={26} /> : null}</td>
                   <td className="small">{locked ? <span className="muted">{locked.startsWith("Signed") ? "No: approved by your teacher" : locked.replace("Locked: ", "No: ")}</span> : status === "UPCOMING" ? "" : <b>Yes, above</b>}</td>

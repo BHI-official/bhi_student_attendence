@@ -64,8 +64,8 @@ async function monthSigned(studentId: string, date: string) {
 /**
  * The student fills in one day, all by hand, like the paper sheet: start time, lunch start, lunch
  * end, end time, and their signature. A new signature every day, never reused. Lunch can be left
- * out (no lunch break), but not half of it. A new day can only be signed on the day itself (a missed
- * day is filled in by an admin); a signed day can be changed again until approved, back to Monday of
+ * out (no lunch break), but not half of it. Any day of this week or last week can be filled in and
+ * signed (days older than that are filled in by an admin); a signed day can be changed again until approved, back to Monday of
  * last week, and again after the teacher sends it back. Once the teacher approves it (signing by
  * hand), or the admin signs off the month, the day is locked. One record per student per day.
  */
@@ -100,7 +100,7 @@ export async function submitDayAction(date: string, _: ActionState, fd: FormData
   if (signedOff) return { error: `${usDate(date)} is in a month ${signedOff.staffName} has already signed off, so it's locked. Ask an admin.` };
   const before = await entries.findOne({ _id: id });
   const status = dayStatus(before, false, date, today);
-  // A day not signed on the day itself can only be filled in and signed by an admin.
+  // A day not signed and older than last week can only be filled in and signed by an admin.
   if (isMissed(status, date, today)) return { error: MISSED_MESSAGE(date) };
   if (!studentCanSubmit(status)) {
     if (status === "APPROVED") return { error: `${usDate(date)} is already approved by ${before?.staffSignature?.staffName ?? "your teacher"}, so it's locked.` };

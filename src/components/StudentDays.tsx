@@ -25,7 +25,7 @@ export type StudentDay = {
   signedOffBy: string | null;
   correction: string | null;
   markedPresent: boolean;
-  /** Not signed on the day itself: only an admin can fill it in now. */
+  /** Not signed and older than last week: only an admin can fill it in now. */
   missed: boolean;
   excuse: { status: "PENDING" | "APPROVED" | "REJECTED"; fileName: string; reason: string } | null;
   canSubmit: boolean;
@@ -101,7 +101,7 @@ export function StudentDays({ weeks, teacherName, schedule }: { weeks: StudentWe
                   </div>
                   {(d.correction || d.approvedBy || d.excuse || d.signedOffBy || d.missed || (d.markedPresent && d.status === "MISSING")) && (
                     <div className="daynotes">
-                      {d.missed && <p className="small">You didn&apos;t sign this day. Only the office (an admin) can fill it in and sign it now.</p>}
+                      {d.missed && <p className="small">You didn&apos;t sign this day and it is older than last week. Only the office (an admin) can fill it in and sign it now.</p>}
                       {d.status === "NEEDS_CORRECTION" && d.correction && <p className="needs"><b>Your teacher says:</b> {d.correction}</p>}
                       {d.status === "APPROVED" && d.sigByAdmin && <p className="small muted">Missed day, filled in and signed by the office ({d.sigByAdmin}). Locked.</p>}
                       {d.status === "APPROVED" && d.approvedBy && !d.sigByAdmin && <p className="small muted">Checked and signed by {d.approvedBy}. Locked.</p>}

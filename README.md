@@ -7,12 +7,12 @@ The home page (`/`) has three buttons: **Student? Find your name here**, **Teach
 ## How it works
 
 **Student** — find your name, enter your PIN, and you see **this week** and **last week** (Monday to Friday).
-On the day itself: tap **Fill in & sign**, write **by hand** your **start time, lunch start, lunch end and end
+For any class day of this week or last week: tap **Fill in & sign**, write **by hand** your **start time, lunch start, lunch end and end
 time** (skip both lunch boxes if there was no lunch break), **sign by hand**, and submit. The Submit button is never
 greyed out: if something is missing, it says what. A confirmation shows, and the day goes to your teacher as **Pending**.
 Hours are not calculated. Every day needs a new handwritten signature; nothing is reused and nothing is uploaded as an image.
-A day the student didn't sign on the day shows **Missed**: only an admin can fill it in and sign it (see *Missed days*
-below). Days already signed can still be fixed until they are approved (for example after **Needs correction**).
+A day filled in after the day itself is flagged **Submitted late** for the teacher. An unsigned day older than last week
+shows **Missed**: only an admin can fill it in and sign it (see *Missed days* below). Days already signed can still be fixed until they are approved (for example after **Needs correction**).
 Absent? **Upload excuse** (PDF, JPG or PNG, 4 MB max, optional explanation). Older days and approved days are locked;
 the full history stays visible and downloads as a PDF.
 
@@ -55,8 +55,8 @@ Admins also see the same roster for every teacher (filter by teacher, or *Not as
   (or open the day on the student profile). Write the start and end time by hand (and both lunch times if there was a
   break), then sign **twice by hand**: once in **Admin signature: student column** and once in **Admin signature:
   teacher column** (two separate signatures, so the two columns never show the same image). That completes the day: it
-  is approved and locked. Both signatures are saved as the admin's and always shown with the admin's name (“Admin: …”),
-  on screen and on the PDF/Word sheet, never as the student's. Teachers can't sign a
+  is approved and locked. Both signatures are saved as the admin's and shown with the admin's name (“Admin: …”) on
+  screen, never as the student's. The printed PDF/Word sheet shows only the signature, without the “Admin: …” label. Teachers can't sign a
   missed day. Changing a day an admin signed removes that signature until an admin signs again. A day the student
   signed themselves can't be signed over.
 - **Student profile**: every day of the course month by month; **add or correct any day** (status, times, note, an excuse
@@ -69,7 +69,7 @@ Admins also see the same roster for every teacher (filter by teacher, or *Not as
 | Student sees | Teacher/admin sees | Meaning |
 |---|---|---|
 | Not signed yet | Missing | Today, nothing submitted yet (or marked present without a signature) |
-| Missed | Missing | A past day the student didn't sign: only an admin can fill it in and sign it |
+| Missed | Missing | An unsigned day older than last week: only an admin can fill it in and sign it |
 | Pending | Pending | Submitted and signed, waiting for approval |
 | Approved | Approved | Checked and signed (by hand) by the teacher; locked |
 | Needs correction | Needs correction | Sent back; the student fixes it and signs again |

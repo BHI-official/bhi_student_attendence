@@ -328,6 +328,8 @@ tr.picked td { background: #eef1fb; }
 /* ---------- Admin ---------- */
 .assign select { min-height: 38px; padding: 4px 8px; border: 1.5px solid #9aa5b8; border-radius: 8px; max-width: 220px; }
 .assign .msg { margin: 6px 0 0; padding: 6px 10px; font-size: 14px; }
+.facts .phonequick div { border: 0; padding: 0; }
+.phonequick input { min-height: 36px; padding: 4px 8px; border: 1.5px solid #9aa5b8; border-radius: 8px; width: 100%; max-width: 170px; font: inherit; }
 .bulkassign select { min-height: 44px; padding: 6px 10px; border: 1.5px solid #9aa5b8; border-radius: 8px; }
 .editpanel { border: 2px solid var(--navy); }
 .changes { margin: 8px 0 0; padding-left: 20px; font-size: 14px; }

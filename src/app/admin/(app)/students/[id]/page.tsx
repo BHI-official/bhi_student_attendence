@@ -11,7 +11,7 @@ import {
   type AttendanceSummary,
 } from "@/lib/sheet";
 import { STATUS_LABEL, dayStatus } from "@/lib/week";
-import { assignTeacherAction, resetPinAction, saveStudentAction, saveStudentProfileAction, setStudentActiveAction } from "@/actions/admin";
+import { assignTeacherAction, resetPinAction, saveStudentAction, saveStudentPhoneAction, saveStudentProfileAction, setStudentActiveAction } from "@/actions/admin";
 import { ActionForm, Field, Submit } from "@/components/forms";
 import { StudentNotes } from "@/components/StudentNotes";
 import { AdminDayEditor } from "@/components/AdminDayEditor";
@@ -20,7 +20,7 @@ import { SignOffPanel } from "@/components/SignOff";
 import { dayTimes } from "@/lib/roster";
 import { entriesHash } from "@/lib/hash";
 import { adminMoveDayAction, removeMonthSignOffAction } from "@/actions/staff";
-import { PinForm, ProfileForm, StudentForm, TeacherSelect } from "../StudentForms";
+import { PhoneQuickForm, PinForm, ProfileForm, StudentForm, TeacherSelect } from "../StudentForms";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Student" };
@@ -101,6 +101,11 @@ export default async function StudentProfilePage({ params, searchParams }: { par
           <div><dt>Days present</dt><dd>{overall.present}</dd></div>
           <div><dt>Absent</dt><dd>{overall.absent + overall.missing}{overall.missing ? ` (${overall.missing} missing)` : ""}</dd></div>
           <div><dt>Excused</dt><dd>{overall.excused}</dd></div>
+          <div>
+            <dt>Phone</dt>
+            <dd>{profile.phone ? <a href={`tel:${profile.phone.replace(/[^\d+]/g, "")}`}>{profile.phone}</a> : <span className="muted" style={{ fontWeight: 400 }}>Not added</span>}</dd>
+            <div className="no-print" style={{ border: 0, padding: "6px 0 0" }}><PhoneQuickForm key={profile.phone} action={saveStudentPhoneAction.bind(null, s._id)} phone={profile.phone} /></div>
+          </div>
         </dl>
         <p className="small muted" style={{ marginBottom: 0 }}>
           Attendance % = present ÷ (present + absent + days with nothing recorded). Approved excused days and holidays don&apos;t count against the student.
@@ -199,7 +204,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
                     {e?.history?.some((h) => h.what.startsWith("admin:")) && <span className="tag">edited</span>}</td>
                   <td>{present ? <HandTimes times={dayTimes(e!)} h={22} /> : null}</td>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <td>{e?.studentSignature ? <><img className="inkimg" src={`/api/ink/${e.studentSignature.id}`} alt={e.studentSignature.addedBy ? `Signature of ${e.studentSignature.addedBy.staffName} (admin)` : "Student signature"} height={30} loading="lazy" />{e.studentSignature.addedBy && <span className="small muted block">Admin: {e.studentSignature.addedBy.staffName}</span>}</> : st === "MISSING" ? <span className="nosig">Missing</span> : ""}</td>
+                  <td>{e?.studentSignature ? <><img className="inkimg" src={`/api/ink/${e.studentSignature.id}`} alt={e.studentSignature.addedBy ? `Signature of ${e.studentSignature.addedBy.staffName} (admin)` : "Student signature"} height={30} loading="lazy" />{e.studentSignature.addedBy && <span className="small muted block no-print">Admin: {e.studentSignature.addedBy.staffName}</span>}</> : st === "MISSING" ? <span className="nosig">Missing</span> : ""}</td>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <td className="small">{e?.staffSignature ? <><img className="inkimg" src={`/api/ink/${e.staffSignature.id}`} alt="" height={24} loading="lazy" /><span className="muted">{e.staffSignature.staffName}</span></> : ""}</td>
                   <td className="small">{e?.excuse ? <a href={`/api/excuse/${encodeURIComponent(e._id)}`} target="_blank" rel="noreferrer">{e.excuse.status.toLowerCase()}</a> : ""}</td>

@@ -318,6 +318,21 @@ export async function saveStudentProfileAction(studentId: string, _: ActionState
   return { ok: true, message: "Profile saved." };
 }
 
+/** Just the phone number, from the box in the student's summary card. Other contact details are kept. Admins only. */
+export async function saveStudentPhoneAction(studentId: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  const staff = await requireAdmin();
+  const p = profileSchema.shape.phone.safeParse(String(fd.get("phone") ?? ""));
+  if (!p.success) return { error: "Phone number is too long (40 characters max)." };
+  const { students } = await cols();
+  const s = await students.findOne({ _id: studentId }, { projection: { profile: 1 } });
+  if (!s) return { error: "Student not found." };
+  const profile: StudentProfile = { ...EMPTY_PROFILE, ...(s.profile ?? {}), phone: p.data };
+  await students.updateOne({ _id: studentId }, { $set: { profile } });
+  await audit(staff._id, "admin.edit_student_phone", studentId, { set: !!p.data });
+  refresh();
+  return { ok: true, message: p.data ? "Phone number saved." : "Phone number removed." };
+}
+
 // ---------- Teacher assignment ----------
 
 async function activeTeacher(id: string) {

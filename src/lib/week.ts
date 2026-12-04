@@ -74,13 +74,14 @@ export function dayStatus(e: StatusFields | null | undefined, holiday: boolean, 
 export const studentCanSubmit = (s: DayStatus) => s === "MISSING" || s === "PENDING" || s === "NEEDS_CORRECTION";
 
 /**
- * A class day the student didn't sign on the day itself is "missed": only an admin can fill it in
- * and sign it from then on (any date, no week limit). Today is never missed. Days the student did
- * sign (pending, or sent back for correction) can still be fixed by the student as before.
+ * A class day the student didn't sign is "missed" once it is older than the open window (this week
+ * and last week): only an admin can fill it in and sign it from then on. Inside the window the
+ * student can still fill in and sign any day of the week (it is flagged "filled in later" for the
+ * teacher). Days the student did sign (pending, or sent back for correction) can still be fixed as before.
  */
-export const isMissed = (s: DayStatus, date: string, today: string) => s === "MISSING" && date < today;
+export const isMissed = (s: DayStatus, date: string, today: string) => s === "MISSING" && date < openFrom(today);
 
-export const MISSED_MESSAGE = (date: string) => `You didn't sign on ${usDate(date)}. Only the office (an admin) can fill in and sign a missed day.`;
+export const MISSED_MESSAGE = (date: string) => `You didn't sign on ${usDate(date)}, and it is older than last week. Only the office (an admin) can fill it in and sign it now.`;
 
 /** Can the student upload an excuse for a day with this status? (Absent, or nothing submitted.) */
 export const studentCanExcuse = (s: DayStatus) => s === "ABSENT" || s === "MISSING";

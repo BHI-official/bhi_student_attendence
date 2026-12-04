@@ -67,13 +67,18 @@ test("excuse documents are recognised by their contents, not their name", () => 
   assert.equal(safeFileName("", "image/png"), "excuse.png");
 });
 
-test("a day the student didn't sign on the day is missed: only an admin can complete it", () => {
-  const today = "2026-11-12";
+test("students can fill in unsigned days of this week and last week; older unsigned days are missed (admin only)", () => {
+  const today = "2026-11-12"; // Thursday; open window starts Monday 11/02
   const sig = { id: "s", at: new Date() };
   const staffSig = { ...sig, staffId: "a", staffName: "Admin" };
-  // Nothing recorded yesterday, or marked present by the teacher without a signature: missed.
-  assert.equal(isMissed(dayStatus(null, false, "2026-11-11", today), "2026-11-11", today), true);
-  assert.equal(isMissed(dayStatus({ status: "PRESENT", studentSignature: null, staffSignature: null }, false, "2026-11-11", today), "2026-11-11", today), true);
+  // Nothing recorded yesterday, or earlier this week / last week: the student can still fill it in.
+  assert.equal(isMissed(dayStatus(null, false, "2026-11-11", today), "2026-11-11", today), false);
+  assert.equal(isMissed(dayStatus(null, false, "2026-11-09", today), "2026-11-09", today), false);
+  assert.equal(isMissed(dayStatus(null, false, "2026-11-02", today), "2026-11-02", today), false);
+  assert.equal(isMissed(dayStatus({ status: "PRESENT", studentSignature: null, staffSignature: null }, false, "2026-11-11", today), "2026-11-11", today), false);
+  // Older than last week: missed, only an admin can complete it.
+  assert.equal(isMissed(dayStatus(null, false, "2026-10-30", today), "2026-10-30", today), true);
+  assert.equal(isMissed(dayStatus({ status: "PRESENT", studentSignature: null, staffSignature: null }, false, "2026-10-30", today), "2026-10-30", today), true);
   // Today is never missed; the student can still sign it.
   assert.equal(isMissed(dayStatus(null, false, today, today), today, today), false);
   // Signed days (pending, sent back) stay the student's to fix; approved, absent, holidays aren't missed.

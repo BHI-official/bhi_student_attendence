@@ -69,8 +69,8 @@ async function redirected(p: Promise<unknown>) {
 }
 const entry = (studentId: string, date: string) => db.collection("entries").findOne({ _id: `${studentId}:${date}` as any });
 /**
- * Runs `fn` with the clock set to midday on `date` (school time zone). A student can only sign a new
- * day on the day itself (a missed day is the admin's), so tests that set up signed days sign "on the day".
+ * Runs `fn` with the clock set to midday on `date` (school time zone). Tests that set up signed days
+ * sign "on the day", so the rows aren't flagged as filled in later.
  */
 let clockUsers = 0;
 async function onDay<T>(date: string, fn: () => Promise<T>): Promise<T> {
@@ -164,9 +164,9 @@ test("student signs in with name + PIN", async () => {
 test("student signs a day on the day: start, lunch start, lunch end, end and signature all by hand, sent to the teacher as Pending", async () => {
   const jen = await byName("Jennifer Quezada");
   await asStudent(jen._id);
-  // A day the student didn't sign on the day is missed: only an admin can fill it in now.
-  assert.match((await ST.submitDayAction(lastMon, {}, day())).error, /Only the office \(an admin\)/);
-  assert.equal(await entry(jen._id, lastMon), null);
+  // An unsigned day older than last week is locked: only an admin can fill it in now.
+  assert.match((await ST.submitDayAction(oldDay, {}, day())).error, /locked/);
+  assert.equal(await entry(jen._id, oldDay), null);
   // Start, end and the signature are required; lunch is both-or-neither.
   assert.ok((await submit(lastMon, day({ startInk: "" }))).fieldErrors?.startInk);
   assert.ok((await submit(lastMon, day({ endInk: "" }))).fieldErrors?.endInk);
@@ -495,15 +495,28 @@ test("admin corrects any day, including old ones; the original is kept and the s
   assert.equal(e.excuse.status, "APPROVED");
 });
 
+test("a student can fill in and sign an earlier day of this week or last week; it is flagged as filled in later", async () => {
+  await asStaff(ids.admin);
+  assert.ok((await A.saveStudentAction(null, {}, studentForm("Late Filler", ids.saniya))).ok);
+  const lee = await byName("Late Filler");
+  await asStudent(lee._id);
+  const r = await ST.submitDayAction(lastThu, {}, day());
+  assert.ok(r.ok, JSON.stringify(r));
+  const e: any = await entry(lee._id, lastThu);
+  assert.equal(week.dayStatus(e, false, lastThu, today), "PENDING");
+  assert.ok(e.filledLaterAt, "flagged as filled in after the day");
+  assert.equal(e.studentSignature.addedBy, undefined, "the student's own signature");
+});
+
 test("a missed day: only an admin fills it in and signs it, any date; the signature is shown as the admin's", async () => {
   await asStaff(ids.admin);
   assert.ok((await A.saveStudentAction(null, {}, studentForm("Missed Day Student", ids.saniya))).ok);
   const kim = await byName("Missed Day Student");
   const recent = lastWed, old = sheet.addDays(oldDay, -2); // last week, and three weeks back
 
-  // The student can't sign a day they missed, and the teacher can't sign it either.
+  // The student can't sign a missed day older than last week, and the teacher can't sign a day the student didn't sign.
   await asStudent(kim._id);
-  assert.match((await ST.submitDayAction(recent, {}, day())).error, /Only the office \(an admin\)/);
+  assert.match((await ST.submitDayAction(old, {}, day())).error, /locked/);
   await asStaff(ids.saniya);
   assert.ok((await S.markRowsAction({}, fd({ rows: JSON.stringify([`${kim._id}:${recent}`]), mark: "PRESENT" }))).ok);
   assert.match((await S.approveRowsAction({}, fd({ rows: JSON.stringify([`${kim._id}:${recent}`]), signature: SIG }))).error, /no signed submission/);
